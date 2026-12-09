@@ -1,0 +1,14 @@
+[package]
+name = "fontist-py"
+version = "0.1.0"
+edition = "2021"
+license = "BSD-3-Clause"
+description = "Python face for Fontist (pyo3 over fontist-rs)"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# Pinned by RS_REV at the repo root; bump both together.
+fontist = { git = "https://github.com/fontist/fontist-rs", rev = "9c57bfd3fa4cba40cc10a001463e3cffe627c48e" }
+pyo3 = { version = "0.22", features = ["extension-module"] }

@@ -1,0 +1,5 @@
+# The kernel comes from a git dependency on fontist/fontist-rs; libgit2's
+# https fetch is brittle behind some CI proxies, so cargo shells out to the
+# git CLI, the same way fontisan-python fetches its engine.
+[net]
+git-fetch-with-cli = true
