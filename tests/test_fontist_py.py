@@ -15,10 +15,11 @@ def test_formula_families():
 
 def test_declared_weights_are_keyed_by_family_and_type():
     # fontist/formulas#327: the base family keeps its own declaration
-    # instead of the last family's.
+    # instead of the last family's; keys are lowercase, as the Ruby gem's
+    # declaration_key lowercases both sides.
     declared = fontist_py.declared_weights(_nacelle())
-    assert sorted(declared) == [("Nacelle", "Regular", 400),
-                                ("Nacelle SemiBold", "Regular", 600)]
+    assert sorted(declared) == [("nacelle", "regular", 400),
+                                ("nacelle semibold", "regular", 600)]
 
 
 def test_rs_version_is_pinned():
