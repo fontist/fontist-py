@@ -10,5 +10,5 @@ crate-type = ["cdylib"]
 
 [dependencies]
 # Pinned by RS_REV at the repo root; bump both together.
-fontist = { git = "https://github.com/fontist/fontist-rs", rev = "9c57bfd3fa4cba40cc10a001463e3cffe627c48e" }
+fontist = { git = "https://github.com/fontist/fontist-rs", rev = "9c4f171bb231837874f181d371696f56cbda21ea" }
 pyo3 = { version = "0.22", features = ["extension-module"] }
