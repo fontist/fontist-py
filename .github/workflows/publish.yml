@@ -1,0 +1,88 @@
+name: Publish to PyPI
+
+# Trusted publishing (OIDC): requires the owner-side pending-publisher
+# registration on pypi.org — project name `fontist-py`, owner `fontist`,
+# repository `fontist-py`, workflow `publish.yml` (environment `pypi`).
+# No API token.
+#
+# Wheels only: the PyO3 extension (abi3-py39) is bundled in every platform
+# wheel, so installing needs no Rust toolchain. The audit job is the honesty
+# leg: it installs the PUBLISHED release from PyPI (not the local tree) on
+# each native platform and replays the suite through it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish (x.y.Z; stamped into the wheels, matching the release)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    uses: ./.github/workflows/wheels.yml
+    with:
+      version: ${{ inputs.version }}
+    permissions:
+      contents: read
+
+  publish:
+    needs: wheels
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheels-*
+          path: dist
+          merge-multiple: true
+      - name: List the distributions going to PyPI
+        run: ls -l dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist
+
+  audit:
+    needs: publish
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-15, windows-2022]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the PUBLISHED release from PyPI
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          for attempt in $(seq 1 12); do
+            python -m pip install --upgrade --no-cache-dir "fontist-py==${VERSION}" pytest && break
+            echo "attempt $attempt: not visible yet; retrying"
+            sleep 15
+          done
+      - name: The installed version is this release's version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          python - <<'PY'
+          import importlib.metadata as m
+          import os
+          want = os.environ["VERSION"]
+          got = m.version("fontist-py")
+          assert got == want, f"PyPI served {got}, this release is {want}"
+          import fontist_py
+          print("audited fontist-py", got, fontist_py.fontist_rs_version())
+          PY
+      - name: Replay the suite through the published wheel
+        run: python -m pytest tests -q
