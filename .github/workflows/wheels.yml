@@ -1,0 +1,188 @@
+name: Wheels
+
+# Builds one precompiled wheel per supported platform and smokes each by
+# installing it into a clean environment and running the pytest suite.
+# PUBLISHING to PyPI is a separate, owner-gated step (the PyPI name and the
+# pending-publisher registration are owner decisions); there is no publish job
+# in this repository yet.
+#
+# The wheel is a PyO3 extension (abi3-py39): one wheel per platform serves
+# every Python >= 3.9, so the matrix is one entry per platform, not per Python.
+# The platform list mirrors semalume-py:
+#
+#   macOS:      universal2 (x86_64 + arm64 in one wheel)
+#   manylinux:  x86_64, i686, aarch64, armv7l, ppc64le, s390x  (manylinux2014)
+#   musllinux:  x86_64, i686, aarch64, armv7l                  (musllinux_1_2)
+#   Windows:    win32, win_amd64, win_arm64
+#
+# maturin-action picks the pinned manylinux/musllinux cross containers for the
+# non-native legs, exactly as it does for semalume-py.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to stamp into the wheels (empty = repository version)"
+        required: false
+        type: string
+        default: ""
+  workflow_call:
+    inputs:
+      version:
+        description: "Version to stamp into the wheels (empty = repository version)"
+        required: false
+        type: string
+        default: ""
+  pull_request:
+    paths:
+      - "pyproject.toml"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "RS_REV"
+      - "src/**"
+      - "tests/**"
+      - ".github/workflows/wheels.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wheels-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build ${{ matrix.dist }} wheel
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Linux GNU (manylinux2014) — manylinux / rust-cross containers.
+          - { os: ubuntu-22.04, target: x86_64, manylinux: auto, dist: manylinux-x86_64, python_arch: host }
+          - { os: ubuntu-22.04, target: x86, manylinux: auto, dist: manylinux-i686, python_arch: host }
+          - { os: ubuntu-22.04, target: aarch64, manylinux: auto, dist: manylinux-aarch64, python_arch: host }
+          - { os: ubuntu-22.04, target: armv7, manylinux: auto, dist: manylinux-armv7l, python_arch: host }
+          - { os: ubuntu-22.04, target: ppc64le, manylinux: auto, dist: manylinux-ppc64le, python_arch: host }
+          - { os: ubuntu-22.04, target: s390x, manylinux: auto, dist: manylinux-s390x, python_arch: host }
+          # Linux musl (musllinux_1_2) — rust-musl-cross containers.
+          - { os: ubuntu-22.04, target: x86_64, manylinux: musllinux_1_2, dist: musllinux-x86_64, python_arch: host }
+          - { os: ubuntu-22.04, target: x86, manylinux: musllinux_1_2, dist: musllinux-i686, python_arch: host }
+          - { os: ubuntu-22.04, target: aarch64, manylinux: musllinux_1_2, dist: musllinux-aarch64, python_arch: host }
+          - { os: ubuntu-22.04, target: armv7, manylinux: musllinux_1_2, dist: musllinux-armv7l, python_arch: host }
+          # macOS universal2 (arm64 + x86_64 in one wheel).
+          - { os: macos-15, target: universal2, dist: macos-universal, python_arch: host }
+          # Windows (MSVC).
+          - { os: windows-2022, target: x64, python_arch: x64, dist: win-amd64 }
+          - { os: windows-2022, target: x86, python_arch: x86, dist: win-x86 }
+          - { os: windows-11-arm, target: aarch64, python_arch: arm64, dist: win-arm64 }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        if: matrix.python_arch == 'host'
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-python@v5
+        if: matrix.python_arch != 'host'
+        with:
+          python-version: "3.12"
+          architecture: ${{ matrix.python_arch }}
+
+      - name: Stamp the release version
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ -z "$VERSION" ]; then exit 0; fi
+          perl -pi -e 's/^version = "[^"]+"/version = "$ENV{VERSION}"/' \
+            Cargo.toml pyproject.toml
+          grep -q "^version = \"${VERSION}\"" pyproject.toml
+          grep -q "^version = \"${VERSION}\"" Cargo.toml
+
+      - name: Build wheel
+        uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: --release --out dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.dist }}
+          path: dist/*.whl
+          if-no-files-found: error
+
+  # -- smoke tests: install the built wheel and run the suite against it -----
+  smoke:
+    name: Smoke (${{ matrix.name }})
+    needs: build
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: manylinux-x86_64, runner: ubuntu-22.04, artifact: wheels-manylinux-x86_64, arch: host }
+          - { name: manylinux-aarch64, runner: ubuntu-22.04-arm, artifact: wheels-manylinux-aarch64, arch: host }
+          - { name: macos-arm64, runner: macos-15, artifact: wheels-macos-universal, arch: host }
+          - { name: macos-x86_64, runner: macos-15-intel, artifact: wheels-macos-universal, arch: host }
+          - { name: windows-x64, runner: windows-2022, artifact: wheels-win-amd64, arch: x64 }
+          - { name: windows-arm64, runner: windows-11-arm, artifact: wheels-win-arm64, arch: arm64 }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        if: matrix.arch == 'host'
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-python@v5
+        if: matrix.arch != 'host'
+        with:
+          python-version: "3.12"
+          architecture: ${{ matrix.arch }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist
+
+      - name: Install the wheel
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install dist/*.whl pytest
+
+      - name: Run the suite against the installed wheel
+        run: python -m pytest tests -q
+
+  # -- smoke tests: musllinux wheels install on musl distros only ----------
+  smoke-musl:
+    name: Smoke (${{ matrix.name }})
+    needs: build
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: musllinux-x86_64, runner: ubuntu-22.04, artifact: wheels-musllinux-x86_64 }
+          - { name: musllinux-aarch64, runner: ubuntu-22.04-arm, artifact: wheels-musllinux-aarch64 }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist
+
+      - name: Install and test inside Alpine
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE":/io -w /io alpine:3.20 sh -c '
+            apk add -q python3 py3-pip py3-virtualenv &&
+            python3 -m venv /tmp/venv &&
+            /tmp/venv/bin/pip install -q dist/*.whl pytest &&
+            /tmp/venv/bin/python -m pytest tests -q
+          '
