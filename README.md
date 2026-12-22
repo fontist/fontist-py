@@ -22,6 +22,15 @@ fontist_py.declared_weights(yaml)            # [("Nacelle", "Regular", 400), ...
 fontist_py.fontist_rs_version()              # the pinned kernel's version
 ```
 
+## Wheels
+
+Precompiled abi3 (Python >= 3.9) wheels are built for every supported
+platform: manylinux2014 (x86_64, i686, aarch64, armv7l, ppc64le, s390x),
+musllinux_1_2 (x86_64, i686, aarch64, armv7l), macOS universal2
+(x86_64 + arm64), and win32/win_amd64/win_arm64. `.github/workflows/wheels.yml`
+builds and smokes them; `publish.yml` is the owner-gated PyPI
+trusted-publishing workflow.
+
 ## Development
 
 ```bash
