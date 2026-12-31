@@ -33,6 +33,11 @@ on:
         required: false
         type: string
         default: ""
+      smoke:
+        description: "Run the per-platform smoke jobs (the publish path audits the published wheels instead)"
+        required: false
+        type: string
+        default: "true"
   pull_request:
     paths:
       - "pyproject.toml"
@@ -70,8 +75,10 @@ jobs:
           - { os: ubuntu-22.04, target: x86, manylinux: musllinux_1_2, dist: musllinux-i686, python_arch: host }
           - { os: ubuntu-22.04, target: aarch64, manylinux: musllinux_1_2, dist: musllinux-aarch64, python_arch: host }
           - { os: ubuntu-22.04, target: armv7, manylinux: musllinux_1_2, dist: musllinux-armv7l, python_arch: host }
-          # macOS universal2 (arm64 + x86_64 in one wheel).
-          - { os: macos-15, target: universal2, dist: macos-universal, python_arch: host }
+          # macOS universal2 (arm64 + x86_64 in one wheel). Built on the
+          # x86_64 runner: GitHub's macOS arm64 runners are capacity
+          # constrained, and the universal2 target cross-builds both slices.
+          - { os: macos-15-intel, target: universal2, dist: macos-universal, python_arch: host }
           # Windows (MSVC).
           - { os: windows-2022, target: x64, python_arch: x64, dist: win-amd64 }
           - { os: windows-2022, target: x86, python_arch: x86, dist: win-x86 }
@@ -117,6 +124,7 @@ jobs:
   # -- smoke tests: install the built wheel and run the suite against it -----
   smoke:
     name: Smoke (${{ matrix.name }})
+    if: ${{ inputs.smoke != 'false' }}
     needs: build
     runs-on: ${{ matrix.runner }}
     defaults:
@@ -162,6 +170,7 @@ jobs:
   # -- smoke tests: musllinux wheels install on musl distros only ----------
   smoke-musl:
     name: Smoke (${{ matrix.name }})
+    if: ${{ inputs.smoke != 'false' }}
     needs: build
     runs-on: ${{ matrix.runner }}
     strategy:
