@@ -37,9 +37,15 @@ def resolve_located(located):
 
 
 def tokenize(value):
-    prefix = str(FIXTURES) + "/"
     if isinstance(value, str):
-        return TOKEN + value[len(prefix):] if value.startswith(prefix) else value
+        try:
+            path = Path(value)
+            if path.is_absolute():
+                relative = path.resolve().relative_to(FIXTURES.resolve())
+                return TOKEN + relative.as_posix()
+        except ValueError:
+            pass
+        return value
     if isinstance(value, dict):
         return {key: tokenize(item) for key, item in value.items()}
     if isinstance(value, list):
