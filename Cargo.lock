@@ -198,7 +198,7 @@ dependencies = [
 [[package]]
 name = "fontist"
 version = "0.1.0"
-source = "git+https://github.com/fontist/fontist-rs?rev=7b935497a0b353349b2b1273c290fabad7b6cbd2#7b935497a0b353349b2b1273c290fabad7b6cbd2"
+source = "git+https://github.com/fontist/fontist-rs?rev=28e4e9ed4d11f4022149d0d89e6e2785c07024ab#28e4e9ed4d11f4022149d0d89e6e2785c07024ab"
 dependencies = [
  "fontisan",
  "serde",

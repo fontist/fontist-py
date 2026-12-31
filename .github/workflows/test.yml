@@ -22,10 +22,25 @@ jobs:
           python-version: "3.12"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: pip install pytest
+      - run: pip install pytest pyyaml
       - uses: PyO3/maturin-action@v1
         with:
           command: build
           args: --release --out dist
       - run: pip install --force-reinstall --find-links dist fontist-py
+      # The corpus goldens were generated from the Ruby tier at this formulas
+      # commit; the ubuntu leg fetches the pinned corpus so the conformance
+      # test runs there instead of skipping.
+      - name: Fetch the pinned formulas corpus
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          git init -q .corpus/formulas
+          git -C .corpus/formulas remote add origin https://github.com/fontist/formulas.git
+          git -C .corpus/formulas sparse-checkout init --cone
+          git -C .corpus/formulas sparse-checkout set Formulas
+          git -C .corpus/formulas fetch -q --depth=1 origin c8440535edb6661252c8bbf6bf05bcb782096581
+          git -C .corpus/formulas checkout -q FETCH_HEAD
       - run: pytest -q
+        env:
+          FONTIST_CORPUS: ${{ github.workspace }}/.corpus/formulas/Formulas
+          FONTIST_REQUIRE_CORPUS: ${{ matrix.os == 'ubuntu-latest' && '1' || '' }}
