@@ -60,15 +60,16 @@ fn file_weight_py(path: &str, font_index: Option<i64>) -> Option<i32> {
 }
 
 /// The declared weight per [family_name, type] of a v5 formula, lowercase
-/// both sides, as a list of (family, type, weight) tuples.
+/// both sides, in formula order, as a list of (family, type, weight) tuples.
 #[pyfunction]
 #[pyo3(name = "declared_weights")]
 fn declared_weights_py(yaml: &str) -> PyResult<Vec<(String, String, i32)>> {
-    parse(yaml)?
-        .declared_weights()
-        .into_iter()
-        .map(|((family, style_type), weight)| Ok((family, style_type, weight)))
-        .collect()
+    Ok(parse(yaml)?
+        .declared()
+        .entries()
+        .iter()
+        .map(|(family, style_type, weight)| (family.clone(), style_type.clone(), *weight))
+        .collect())
 }
 
 /// The family names a v5 formula declares, in order.
@@ -332,6 +333,10 @@ fn option_bool(value: &Value, name: &str, option: &str) -> PyResult<Option<bool>
 }
 
 fn located_from_py(obj: &Bound<'_, PyAny>) -> PyResult<Vec<LocatedFont>> {
+    if let Ok(text) = obj.downcast::<PyString>() {
+        return serde_json::from_str::<Vec<LocatedFont>>(&text.to_cow()?)
+            .map_err(|e| PyValueError::new_err(format!("invalid located font entry: {e}")));
+    }
     let value = py_to_json(obj)?;
     serde_json::from_value(value)
         .map_err(|e| PyValueError::new_err(format!("invalid located font entry: {e}")))

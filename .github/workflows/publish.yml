@@ -67,7 +67,7 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           for attempt in $(seq 1 12); do
-            python -m pip install --upgrade --no-cache-dir "fontist-py==${VERSION}" pytest && break
+            python -m pip install --upgrade --no-cache-dir "fontist-py==${VERSION}" pytest pyyaml && break
             echo "attempt $attempt: not visible yet; retrying"
             sleep 15
           done
