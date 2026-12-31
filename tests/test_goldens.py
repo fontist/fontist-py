@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-import fontist_py
+import fontist
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "fonts"
 GOLDENS = Path(__file__).resolve().parent / "goldens" / "decisions.json"
@@ -57,7 +57,7 @@ def test_weights_for_goldens():
     cases = load_goldens()["weights_for"]
     assert cases, "no weights_for goldens"
     for case in cases:
-        actual = fontist_py.weights_for(
+        actual = fontist.weights_for(
             case["family"],
             resolve_located(case["located"]),
             case.get("formula_yaml"),
@@ -70,14 +70,14 @@ def test_manifest_locate_goldens():
     assert cases, "no manifest_locate goldens"
     for case in cases:
         if case.get("error"):
-            with pytest.raises(getattr(fontist_py, case["error"])):
-                fontist_py.manifest_locate(
+            with pytest.raises(getattr(fontist, case["error"])):
+                fontist.manifest_locate(
                     case["manifest"],
                     resolve_located(case["located"]),
                     locations=case["locations"],
                 )
             continue
-        actual = fontist_py.manifest_locate(
+        actual = fontist.manifest_locate(
             case["manifest"],
             resolve_located(case["located"]),
             locations=case["locations"],
@@ -89,7 +89,7 @@ def test_plan_install_goldens():
     cases = load_goldens()["plan_install"]
     assert cases, "no plan_install goldens"
     for case in cases:
-        actual = fontist_py.plan_install(
+        actual = fontist.plan_install(
             case["formula_yaml"],
             case["family"],
             case["weights"],

@@ -11,30 +11,30 @@ bump both together.
 ## Surfaces
 
 ```python
-import fontist_py
+import fontist
 
 # Weights kernel and the v5 formula model
-fontist_py.canonical_weight("Bold Italic")   # 700
-fontist_py.pure_weight_name("SemiBold Italic")  # True ("Condensed Light" -> False)
-fontist_py.file_weight("Inter-Regular.ttf")  # OS/2 usWeightClass via fontisan-rs
-fontist_py.formula_families(yaml)            # ["Nacelle", "Nacelle SemiBold"]
-fontist_py.declared_weights(yaml)            # [("nacelle", "regular", 400), ...]
-fontist_py.fontist_rs_version()              # the pinned kernel's version
+fontist.canonical_weight("Bold Italic")   # 700
+fontist.pure_weight_name("SemiBold Italic")  # True ("Condensed Light" -> False)
+fontist.file_weight("Inter-Regular.ttf")  # OS/2 usWeightClass via fontisan-rs
+fontist.formula_families(yaml)            # ["Nacelle", "Nacelle SemiBold"]
+fontist.declared_weights(yaml)            # [("nacelle", "regular", 400), ...]
+fontist.fontist_rs_version()              # the pinned kernel's version
 
 # weights_for(family): installed cuts, variable files rejected, folded
 # named-instance cuts under their typographic labels
-fontist_py.weights_for("Source Sans 3", located, formula_yaml)
+fontist.weights_for("Source Sans 3", located, formula_yaml)
 # [{"family": "Source Sans 3", "style": "Regular", "path": "...", "weight": 400}, ...]
 
 # Manifest locate (fontist/fontist#601): one static cut per style and
 # weight, fontist-managed first, variable-only fallback, variable: /
 # all_variants passthrough
-fontist_py.manifest_locate({"Inter": None}, located, locations=True)
+fontist.manifest_locate({"Inter": None}, located, locations=True)
 # {"Inter": [{"type": "Regular", "full_name": "Inter Regular",
 #             "weight": 400, "paths": ["..."]}]}
 
 # Install planning under a weights request (fontist/fontist#591, #607)
-fontist_py.plan_install(formula_yaml, "Source Sans 3", [400, 600],
+fontist.plan_install(formula_yaml, "Source Sans 3", [400, 600],
                         present_weights=[400])
 # {"styles": [...], "instances": [...], "unreachable": [...]}
 ```
@@ -51,7 +51,7 @@ fontist_py.plan_install(formula_yaml, "Source Sans 3", [400, 600],
 `manifest` accepts either the mapping form (`{family: styles | None |
 {styles, variable, variable_axes, prefer_variable, all_variants, ...}}`)
 or the equivalent YAML text. With `locations=True`, a requested style
-with no located font raises `fontist_py.MissingFontError`.
+with no located font raises `fontist.MissingFontError`.
 
 ## Conformance
 
@@ -82,14 +82,15 @@ refresh `Cargo.lock`; `tests/test_pins.py` asserts the three agree.
 
 ## Wheels and publishing
 
-Precompiled abi3 (Python >= 3.9) wheels are built for every supported
-platform: manylinux2014 (x86_64, i686, aarch64, armv7l, ppc64le, s390x),
-musllinux_1_2 (x86_64, i686, aarch64, armv7l), macOS universal2
-(x86_64 + arm64), and win32/win_amd64/win_arm64. `.github/workflows/wheels.yml`
-builds and smokes them; `release.yml` is the owner-gated PyPI
-trusted-publishing workflow (OIDC, no API token): dispatching it with a
-version builds the wheels stamped with that version, publishes them, and
-audits the PUBLISHED release from PyPI on each native platform.
+The PyPI distribution and import name are both `fontist`. Precompiled abi3
+(Python >= 3.9) wheels are built for every supported platform: manylinux2014
+(x86_64, i686, aarch64, armv7l, ppc64le, s390x), musllinux_1_2 (x86_64, i686,
+aarch64, armv7l), macOS universal2 (x86_64 + arm64), and
+win32/win_amd64/win_arm64. `.github/workflows/wheels.yml` builds and smokes
+them; `release.yml` is the owner-gated PyPI trusted-publishing workflow
+(OIDC, no API token): dispatching it with a version builds the wheels stamped
+with that version, publishes them, and audits the PUBLISHED release from PyPI
+on each native platform.
 
 ## Development
 
