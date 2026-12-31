@@ -1,7 +1,7 @@
 name: Release
 
 # Trusted publishing (OIDC): requires the owner-side pending-publisher
-# registration on pypi.org — project name `fontist-py`, owner `fontist`,
+# registration on pypi.org — project name `fontist`, owner `fontist`,
 # repository `fontist-py`, workflow `release.yml` (environment `pypi`).
 # No API token.
 #
@@ -71,7 +71,7 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           for attempt in $(seq 1 12); do
-            python -m pip install --upgrade --no-cache-dir "fontist-py==${VERSION}" pytest pyyaml && break
+            python -m pip install --upgrade --no-cache-dir "fontist==${VERSION}" pytest pyyaml && break
             echo "attempt $attempt: not visible yet; retrying"
             sleep 15
           done
@@ -83,10 +83,10 @@ jobs:
           import importlib.metadata as m
           import os
           want = os.environ["VERSION"]
-          got = m.version("fontist-py")
+          got = m.version("fontist")
           assert got == want, f"PyPI served {got}, this release is {want}"
-          import fontist_py
-          print("audited fontist-py", got, fontist_py.fontist_rs_version())
+          import fontist
+          print("audited fontist", got, fontist.fontist_rs_version())
           PY
       - name: Replay the suite through the published wheel
         run: python -m pytest tests -q

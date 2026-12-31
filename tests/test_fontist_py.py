@@ -2,33 +2,33 @@ from pathlib import Path
 
 import pytest
 
-import fontist_py
+import fontist
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "fonts"
 
 
 def test_canonical_weight():
-    assert fontist_py.canonical_weight("Bold Italic") == 700
-    assert fontist_py.canonical_weight("SemiBold") == 600
-    assert fontist_py.canonical_weight("ExtraBold") == 800
-    assert fontist_py.canonical_weight("Book") is None
+    assert fontist.canonical_weight("Bold Italic") == 700
+    assert fontist.canonical_weight("SemiBold") == 600
+    assert fontist.canonical_weight("ExtraBold") == 800
+    assert fontist.canonical_weight("Book") is None
 
 
 def test_pure_weight_name_rejects_width_tokens():
-    assert fontist_py.pure_weight_name("Light") is True
-    assert fontist_py.pure_weight_name("SemiBold Italic") is True
-    assert fontist_py.pure_weight_name("Condensed Light") is False
+    assert fontist.pure_weight_name("Light") is True
+    assert fontist.pure_weight_name("SemiBold Italic") is True
+    assert fontist.pure_weight_name("Condensed Light") is False
 
 
 def test_file_weight_reads_os2_and_collection_faces():
     regular = str(FIXTURES / "overpass-regular.otf")
     heavy = str(FIXTURES / "Lato-Heavy.ttf")
     collection = str(FIXTURES / "NotoSansOriya.ttc")
-    assert fontist_py.file_weight(regular) == 400
-    assert fontist_py.file_weight(heavy) == 800
-    assert fontist_py.file_weight(collection) == 400
-    assert fontist_py.file_weight(collection, font_index=1) == 700
-    assert fontist_py.file_weight(str(FIXTURES / "missing.ttf")) is None
+    assert fontist.file_weight(regular) == 400
+    assert fontist.file_weight(heavy) == 800
+    assert fontist.file_weight(collection) == 400
+    assert fontist.file_weight(collection, font_index=1) == 700
+    assert fontist.file_weight(str(FIXTURES / "missing.ttf")) is None
 
 
 def test_weights_for_reports_static_cuts_and_rejects_variable_files():
@@ -40,10 +40,10 @@ def test_weights_for_reports_static_cuts_and_rejects_variable_files():
          "family_name": "Overpass", "type": "Regular",
          "full_name": "Overpass Regular", "variable_font": True},
     ]
-    assert fontist_py.weights_for("Overpass", located) == [
+    assert fontist.weights_for("Overpass", located) == [
         {"family": "Overpass", "style": "Regular", "path": regular, "weight": 400},
     ]
-    assert fontist_py.weights_for("No Such Family", located) == []
+    assert fontist.weights_for("No Such Family", located) == []
 
 
 def test_manifest_locate_prefers_the_static_cut_per_label():
@@ -55,28 +55,28 @@ def test_manifest_locate_prefers_the_static_cut_per_label():
         {"path": variable, "family_name": "Inter", "type": "Regular",
          "full_name": "Inter Regular", "variable_font": True},
     ]
-    assert fontist_py.manifest_locate({"Inter": None}, located) == {
+    assert fontist.manifest_locate({"Inter": None}, located) == {
         "Inter": [
             {"type": "Regular", "full_name": "Inter Regular",
              "weight": 400, "paths": [regular]},
         ],
     }
-    all_variants = fontist_py.manifest_locate(
+    all_variants = fontist.manifest_locate(
         {"Inter": {"all_variants": True}}, located)
     assert all_variants["Inter"][0]["paths"] == [regular, variable]
-    with pytest.raises(fontist_py.MissingFontError):
-        fontist_py.manifest_locate({"Nope": None}, located, locations=True)
+    with pytest.raises(fontist.MissingFontError):
+        fontist.manifest_locate({"Nope": None}, located, locations=True)
 
 
 def test_plan_install_selects_named_instance_styles():
-    plan = fontist_py.plan_install(_source_sans(), "Source Sans 3", [400, 600])
+    plan = fontist.plan_install(_source_sans(), "Source Sans 3", [400, 600])
     assert plan["unreachable"] == []
     assert plan["instances"] == []
     assert [style["font"] for style in plan["styles"]] == [
         "SourceSans3-Regular.ttf",
         "SourceSans3-SemiBold.ttf",
     ]
-    partial = fontist_py.plan_install(
+    partial = fontist.plan_install(
         _source_sans(), "Source Sans 3", [400, 600], present_weights=[400])
     assert [style["font"] for style in partial["styles"]] == [
         "SourceSans3-SemiBold.ttf",
@@ -105,20 +105,20 @@ fonts:
 
 def test_formula_families():
     yaml = _nacelle()
-    assert fontist_py.formula_families(yaml) == ["Nacelle", "Nacelle SemiBold"]
+    assert fontist.formula_families(yaml) == ["Nacelle", "Nacelle SemiBold"]
 
 
 def test_declared_weights_are_keyed_by_family_and_type():
     # fontist/formulas#327: the base family keeps its own declaration
     # instead of the last family's; keys are lowercase, as the Ruby gem's
     # declaration_key lowercases both sides.
-    declared = fontist_py.declared_weights(_nacelle())
+    declared = fontist.declared_weights(_nacelle())
     assert sorted(declared) == [("nacelle", "regular", 400),
                                 ("nacelle semibold", "regular", 600)]
 
 
 def test_rs_version_is_pinned():
-    assert fontist_py.fontist_rs_version()
+    assert fontist.fontist_rs_version()
 
 
 def _nacelle():

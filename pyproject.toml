@@ -3,7 +3,7 @@ requires = ["maturin>=1.5,<2"]
 build-backend = "maturin"
 
 [project]
-name = "fontist-py"
+name = "fontist"
 version = "0.1.0"
 description = "Python face for Fontist (pyo3 over fontist-rs)"
 requires-python = ">=3.9"
@@ -14,4 +14,4 @@ classifiers = [
 ]
 
 [tool.maturin]
-module-name = "fontist_py"
+module-name = "fontist"

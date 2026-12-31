@@ -28,7 +28,7 @@ try:
 except ImportError:  # pragma: no cover - pure-Python PyYAML fallback
     from yaml import SafeLoader
 
-import fontist_py
+import fontist
 
 GOLDEN_PATH = (
     Path(__file__).resolve().parent / "goldens" / "corpus_goldens.json"
@@ -135,8 +135,8 @@ def requested_weights(formula, family):
         if style.get("variable_font") is True:
             continue
         suffix = instance_suffix(style.get("family_name") or "", base)
-        if fontist_py.pure_weight_name(suffix):
-            weight = fontist_py.canonical_weight(suffix)
+        if fontist.pure_weight_name(suffix):
+            weight = fontist.canonical_weight(suffix)
             if weight is not None:
                 weights.append(weight)
     weights.append(650)
@@ -160,12 +160,12 @@ def decision_for(yaml_text, formula, golden_specs):
     # Passing the located entries as packed JSON avoids converting the same
     # list through PyO3 for every family and spec on the corpus sweep.
     located_text = json.dumps(located, separators=(",", ":"), ensure_ascii=False)
-    declared = [list(entry) for entry in fontist_py.declared_weights(yaml_text)]
+    declared = [list(entry) for entry in fontist.declared_weights(yaml_text)]
     family_names = families(formula)
 
     weights_for_value = []
     for family in family_names:
-        cuts = fontist_py.weights_for(family, located_text, yaml_text)
+        cuts = fontist.weights_for(family, located_text, yaml_text)
         cuts_json = [
             [cut["family"], cut["style"], cut["path"], cut["weight"]]
             for cut in cuts
@@ -177,7 +177,7 @@ def decision_for(yaml_text, formula, golden_specs):
         manifest = {
             family: manifest_options(key) for family in family_names
         }
-        manifest_by_spec[key] = fontist_py.manifest_locate(
+        manifest_by_spec[key] = fontist.manifest_locate(
             manifest, located_text, locations=False
         )
 
@@ -195,7 +195,7 @@ def decision_for(yaml_text, formula, golden_specs):
     plan_value = []
     for family in family_names:
         requested = requested_weights(formula, family)
-        plan = fontist_py.plan_install(
+        plan = fontist.plan_install(
             yaml_text, family, requested, present_weights=[]
         )
         styles = [
@@ -244,9 +244,9 @@ def canon(value):
 def test_corpus_golden_weights_kernels():
     golden = load_golden()
     for name, expected in golden["canonical_for"]:
-        assert fontist_py.canonical_weight(name) == expected, name
+        assert fontist.canonical_weight(name) == expected, name
     for suffix, expected in golden["pure_weight_name"]:
-        assert fontist_py.pure_weight_name(suffix) is expected, suffix
+        assert fontist.pure_weight_name(suffix) is expected, suffix
 
 
 def test_corpus_golden_decisions():

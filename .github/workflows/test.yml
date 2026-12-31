@@ -27,7 +27,7 @@ jobs:
         with:
           command: build
           args: --release --out dist
-      - run: pip install --force-reinstall --find-links dist fontist-py
+      - run: pip install --force-reinstall --find-links dist fontist
       # The corpus goldens were generated from the Ruby tier at this formulas
       # commit; the ubuntu leg fetches the pinned corpus so the conformance
       # test runs there instead of skipping.

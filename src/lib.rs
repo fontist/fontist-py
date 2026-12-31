@@ -10,24 +10,24 @@
 //! - install planning under a weights request (`fontist/fontist#591`,
 //!   `#607`): `plan_install`
 
-use fontist::format_spec::{FormatSpec, VariableAxesInput};
-use fontist::formulas::Formula;
-use fontist::located::{entries_for_family, LocatedFont};
-use fontist::manifest;
-use fontist::plan;
-use fontist::weights;
+use ::fontist::format_spec::{FormatSpec, VariableAxesInput};
+use ::fontist::formulas::Formula;
+use ::fontist::located::{entries_for_family, LocatedFont};
+use ::fontist::manifest;
+use ::fontist::plan;
+use ::fontist::weights;
 use pyo3::exceptions::{PyException, PyTypeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyBool, PyDict, PyFloat, PyInt, PyList, PyString, PyTuple};
 use serde::Serialize;
 use serde_json::{Map, Number, Value};
 
-pyo3::create_exception!(fontist_py, MissingFontError, PyException);
+pyo3::create_exception!(fontist, MissingFontError, PyException);
 
 /// Version of the fontist-rs kernel this face is built against.
 #[pyfunction]
 fn fontist_rs_version() -> &'static str {
-    fontist::VERSION
+    ::fontist::VERSION
 }
 
 /// Canonical CSS number for a style name ("Bold Italic" -> 700), or None
@@ -385,7 +385,7 @@ fn py_to_json(obj: &Bound<'_, PyAny>) -> PyResult<Value> {
         return Ok(Value::Object(out));
     }
     Err(PyTypeError::new_err(
-        "unsupported Python value in fontist_py input",
+        "unsupported Python value in fontist input",
     ))
 }
 
@@ -438,7 +438,7 @@ fn json_to_python(py: Python<'_>, value: &Value) -> PyResult<Py<PyAny>> {
 type Declared = std::collections::HashMap<(String, String), i32>;
 
 #[pymodule]
-fn fontist_py(m: &Bound<'_, PyModule>) -> PyResult<()> {
+fn fontist(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(fontist_rs_version, m)?)?;
     m.add_function(wrap_pyfunction!(canonical_weight_py, m)?)?;
     m.add_function(wrap_pyfunction!(pure_weight_name_py, m)?)?;
