@@ -1,0 +1,1078 @@
+{
+  "weights_for": [
+    {
+      "name": "plain_static_reads_os2_weight",
+      "family": "Overpass",
+      "located": [
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Overpass Regular",
+          "family_name": "Overpass",
+          "type": "Regular",
+          "variable_font": false
+        }
+      ],
+      "declared": [],
+      "formula_yaml": null,
+      "expected": [
+        {
+          "family": "Overpass",
+          "style": "Regular",
+          "path": "@fixture:overpass-regular.otf",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "name": "not_installed_is_empty",
+      "family": "No Such Family",
+      "located": [
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Overpass Regular",
+          "family_name": "Overpass",
+          "type": "Regular",
+          "variable_font": false
+        }
+      ],
+      "declared": [],
+      "formula_yaml": null,
+      "expected": []
+    },
+    {
+      "name": "declared_overrides_os2_and_canonical",
+      "family": "Overpass",
+      "located": [
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Overpass Regular",
+          "family_name": "Overpass",
+          "type": "Regular",
+          "variable_font": false
+        }
+      ],
+      "declared": [
+        [
+          "Overpass",
+          "Regular",
+          350
+        ]
+      ],
+      "formula_yaml": "---\nname: golden\nschema_version: 5\nfonts:\n- name: Overpass\n  styles:\n  - family_name: Overpass\n    type: Regular\n    weight: 350\n",
+      "expected": [
+        {
+          "family": "Overpass",
+          "style": "Regular",
+          "path": "@fixture:overpass-regular.otf",
+          "weight": 350
+        }
+      ]
+    },
+    {
+      "name": "canonical_fallback_when_file_is_unreadable",
+      "family": "Ghost",
+      "located": [
+        {
+          "path": "@fixture:missing/Ghost-Bold.ttf",
+          "full_name": "Ghost Bold",
+          "family_name": "Ghost",
+          "type": "Bold",
+          "variable_font": false
+        }
+      ],
+      "declared": [],
+      "formula_yaml": null,
+      "expected": [
+        {
+          "family": "Ghost",
+          "style": "Bold",
+          "path": "@fixture:missing/Ghost-Bold.ttf",
+          "weight": 700
+        }
+      ]
+    },
+    {
+      "name": "folded_named_instance_uses_typographic_subfamily_and_file_weight",
+      "family": "Nacelle",
+      "located": [
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Nacelle Regular",
+          "family_name": "Nacelle",
+          "type": "Regular",
+          "variable_font": false
+        },
+        {
+          "path": "@fixture:Lato-Heavy.ttf",
+          "full_name": "Nacelle SemiBold",
+          "family_name": "Nacelle SemiBold",
+          "type": "Regular",
+          "preferred_family_name": "Nacelle",
+          "preferred_subfamily_name": "SemiBold",
+          "variable_font": false
+        }
+      ],
+      "declared": [
+        [
+          "Nacelle",
+          "Regular",
+          400
+        ],
+        [
+          "Nacelle SemiBold",
+          "Regular",
+          600
+        ]
+      ],
+      "formula_yaml": "---\nname: golden\nschema_version: 5\nfonts:\n- name: Nacelle\n  styles:\n  - family_name: Nacelle\n    type: Regular\n    weight: 400\n- name: Nacelle SemiBold\n  styles:\n  - family_name: Nacelle SemiBold\n    type: Regular\n    weight: 600\n",
+      "expected": [
+        {
+          "family": "Nacelle",
+          "style": "Regular",
+          "path": "@fixture:overpass-regular.otf",
+          "weight": 400
+        },
+        {
+          "family": "Nacelle SemiBold",
+          "style": "SemiBold",
+          "path": "@fixture:Lato-Heavy.ttf",
+          "weight": 800
+        }
+      ]
+    },
+    {
+      "name": "folded_cut_ignores_declared_and_reads_file_weight",
+      "family": "Nacelle",
+      "located": [
+        {
+          "path": "@fixture:Lato-Heavy.ttf",
+          "full_name": "Nacelle Heavy Regular",
+          "family_name": "Nacelle Heavy",
+          "type": "Regular",
+          "preferred_family_name": "Nacelle",
+          "preferred_subfamily_name": "Heavy",
+          "variable_font": false
+        }
+      ],
+      "declared": [
+        [
+          "Nacelle Heavy",
+          "Regular",
+          900
+        ]
+      ],
+      "formula_yaml": "---\nname: golden\nschema_version: 5\nfonts:\n- name: Nacelle Heavy\n  styles:\n  - family_name: Nacelle Heavy\n    type: Regular\n    weight: 900\n",
+      "expected": [
+        {
+          "family": "Nacelle Heavy",
+          "style": "Heavy",
+          "path": "@fixture:Lato-Heavy.ttf",
+          "weight": 800
+        }
+      ]
+    },
+    {
+      "name": "variable_file_is_not_a_cut",
+      "family": "Overpass",
+      "located": [
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Overpass Regular",
+          "family_name": "Overpass",
+          "type": "Regular",
+          "variable_font": false
+        },
+        {
+          "path": "@fixture:overpass-mono-regular.otf",
+          "full_name": "Overpass Regular",
+          "family_name": "Overpass",
+          "type": "Regular",
+          "variable_font": true
+        }
+      ],
+      "declared": [],
+      "formula_yaml": null,
+      "expected": [
+        {
+          "family": "Overpass",
+          "style": "Regular",
+          "path": "@fixture:overpass-regular.otf",
+          "weight": 400
+        }
+      ]
+    },
+    {
+      "name": "typographic_family_cuts_join_the_request",
+      "family": "Source Sans 3",
+      "located": [
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Source Sans 3 Regular",
+          "family_name": "Source Sans 3",
+          "type": "Regular",
+          "preferred_family_name": "Source Sans 3",
+          "preferred_subfamily_name": "Regular",
+          "variable_font": false
+        },
+        {
+          "path": "@fixture:Lato-Heavy.ttf",
+          "full_name": "Source Sans 3 SemiBold Regular",
+          "family_name": "Source Sans 3 SemiBold",
+          "type": "Regular",
+          "preferred_family_name": "Source Sans 3",
+          "preferred_subfamily_name": "SemiBold",
+          "variable_font": false
+        }
+      ],
+      "declared": [
+        [
+          "Source Sans 3 SemiBold",
+          "Regular",
+          600
+        ]
+      ],
+      "formula_yaml": "---\nname: golden\nschema_version: 5\nfonts:\n- name: Source Sans 3 SemiBold\n  styles:\n  - family_name: Source Sans 3 SemiBold\n    type: Regular\n    weight: 600\n",
+      "expected": [
+        {
+          "family": "Source Sans 3",
+          "style": "Regular",
+          "path": "@fixture:overpass-regular.otf",
+          "weight": 400
+        },
+        {
+          "family": "Source Sans 3 SemiBold",
+          "style": "SemiBold",
+          "path": "@fixture:Lato-Heavy.ttf",
+          "weight": 800
+        }
+      ]
+    },
+    {
+      "name": "sibling_width_combined_cut_joins_by_pure_weight_suffix",
+      "family": "Noto Sans Condensed",
+      "located": [
+        {
+          "path": "@fixture:NotoSansOriya.ttc",
+          "full_name": "Noto Sans Condensed Bold Regular",
+          "family_name": "Noto Sans Condensed Bold",
+          "type": "Regular",
+          "preferred_family_name": "Noto Sans",
+          "preferred_subfamily_name": "Condensed Bold",
+          "variable_font": false,
+          "collection_index": 1
+        }
+      ],
+      "declared": [],
+      "formula_yaml": null,
+      "expected": [
+        {
+          "family": "Noto Sans Condensed Bold",
+          "style": "Condensed Bold",
+          "path": "@fixture:NotoSansOriya.ttc",
+          "weight": 700
+        }
+      ]
+    },
+    {
+      "name": "sibling_compound_suffix_does_not_join",
+      "family": "Noto Sans",
+      "located": [
+        {
+          "path": "@fixture:NotoSansOriya.ttc",
+          "full_name": "Noto Sans Condensed Light Regular",
+          "family_name": "Noto Sans Condensed Light",
+          "type": "Regular",
+          "preferred_family_name": "Noto Sans Condensed",
+          "preferred_subfamily_name": "Light",
+          "variable_font": false,
+          "collection_index": 1
+        }
+      ],
+      "declared": [],
+      "formula_yaml": null,
+      "expected": []
+    },
+    {
+      "name": "typographic_cut_with_compound_label_joins",
+      "family": "Noto Sans",
+      "located": [
+        {
+          "path": "@fixture:NotoSansOriya.ttc",
+          "full_name": "Noto Sans Condensed Light Regular",
+          "family_name": "Noto Sans Condensed Light",
+          "type": "Regular",
+          "preferred_family_name": "Noto Sans",
+          "preferred_subfamily_name": "Condensed Light",
+          "variable_font": false,
+          "collection_index": 1
+        }
+      ],
+      "declared": [],
+      "formula_yaml": null,
+      "expected": [
+        {
+          "family": "Noto Sans Condensed Light",
+          "style": "Condensed Light",
+          "path": "@fixture:NotoSansOriya.ttc",
+          "weight": 700
+        }
+      ]
+    },
+    {
+      "name": "collection_faces_carry_their_own_weight",
+      "family": "Noto Sans Oriya",
+      "located": [
+        {
+          "path": "@fixture:NotoSansOriya.ttc",
+          "full_name": "Noto Sans Oriya Regular",
+          "family_name": "Noto Sans Oriya",
+          "type": "Regular",
+          "variable_font": false,
+          "collection_index": 0
+        },
+        {
+          "path": "@fixture:NotoSansOriya.ttc",
+          "full_name": "Noto Sans Oriya Bold",
+          "family_name": "Noto Sans Oriya",
+          "type": "Bold",
+          "variable_font": false,
+          "collection_index": 1
+        }
+      ],
+      "declared": [],
+      "formula_yaml": null,
+      "expected": [
+        {
+          "family": "Noto Sans Oriya",
+          "style": "Regular",
+          "path": "@fixture:NotoSansOriya.ttc",
+          "weight": 400
+        },
+        {
+          "family": "Noto Sans Oriya",
+          "style": "Bold",
+          "path": "@fixture:NotoSansOriya.ttc",
+          "weight": 700
+        }
+      ]
+    },
+    {
+      "name": "duplicate_path_and_face_reported_once",
+      "family": "Overpass",
+      "located": [
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Overpass Regular",
+          "family_name": "Overpass",
+          "type": "Regular",
+          "variable_font": false
+        },
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Overpass Regular",
+          "family_name": "Overpass",
+          "type": "Regular",
+          "variable_font": false
+        }
+      ],
+      "declared": [],
+      "formula_yaml": null,
+      "expected": [
+        {
+          "family": "Overpass",
+          "style": "Regular",
+          "path": "@fixture:overpass-regular.otf",
+          "weight": 400
+        }
+      ]
+    }
+  ],
+  "manifest_locate": [
+    {
+      "name": "static_cut_preferred_over_variable_and_first_path_wins",
+      "manifest": {
+        "Inter": null
+      },
+      "located": [
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Inter Regular",
+          "family_name": "Inter",
+          "type": "Regular",
+          "variable_font": false
+        },
+        {
+          "path": "@fixture:overpass-mono-regular.otf",
+          "full_name": "Inter Regular",
+          "family_name": "Inter",
+          "type": "Regular",
+          "variable_font": true
+        },
+        {
+          "path": "@fixture:overpass-mono-regular.otf",
+          "full_name": "Inter Regular",
+          "family_name": "Inter",
+          "type": "Regular",
+          "variable_font": false
+        }
+      ],
+      "locations": true,
+      "expected": {
+        "Inter": [
+          {
+            "type": "Regular",
+            "full_name": "Inter Regular",
+            "weight": 400,
+            "paths": [
+              "@fixture:overpass-regular.otf"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variable_file_stands_in_only_for_label_without_static",
+      "manifest": {
+        "Inter": null
+      },
+      "located": [
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Inter Regular",
+          "family_name": "Inter",
+          "type": "Regular",
+          "variable_font": false
+        },
+        {
+          "path": "@fixture:Lato-Heavy.ttf",
+          "full_name": "Inter Italic",
+          "family_name": "Inter",
+          "type": "Italic",
+          "variable_font": true
+        },
+        {
+          "path": "@fixture:overpass-mono-regular.otf",
+          "full_name": "Inter Regular",
+          "family_name": "Inter",
+          "type": "Regular",
+          "variable_font": true
+        }
+      ],
+      "locations": true,
+      "expected": {
+        "Inter": [
+          {
+            "type": "Regular",
+            "full_name": "Inter Regular",
+            "weight": 400,
+            "paths": [
+              "@fixture:overpass-regular.otf"
+            ]
+          },
+          {
+            "type": "Italic",
+            "full_name": "Inter Italic",
+            "weight": 800,
+            "paths": [
+              "@fixture:Lato-Heavy.ttf"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "folded_named_instance_cut_under_its_own_label",
+      "manifest": {
+        "Inter": null
+      },
+      "located": [
+        {
+          "path": "@fixture:Lato-Heavy.ttf",
+          "full_name": "Inter Heavy",
+          "family_name": "Inter Heavy",
+          "type": "Regular",
+          "preferred_family_name": "Inter",
+          "preferred_subfamily_name": "Heavy",
+          "variable_font": false
+        }
+      ],
+      "locations": true,
+      "expected": {
+        "Inter": [
+          {
+            "type": "Heavy",
+            "full_name": "Inter Heavy",
+            "weight": 800,
+            "paths": [
+              "@fixture:Lato-Heavy.ttf"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variable_request_prefers_the_variable_file",
+      "manifest": {
+        "Inter": {
+          "variable": true
+        }
+      },
+      "located": [
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Inter Regular",
+          "family_name": "Inter",
+          "type": "Regular",
+          "variable_font": false
+        },
+        {
+          "path": "@fixture:overpass-mono-regular.otf",
+          "full_name": "Inter Regular",
+          "family_name": "Inter",
+          "type": "Regular",
+          "variable_font": true
+        }
+      ],
+      "locations": true,
+      "expected": {
+        "Inter": [
+          {
+            "type": "Regular",
+            "full_name": "Inter Regular",
+            "weight": 400,
+            "paths": [
+              "@fixture:overpass-mono-regular.otf"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variable_axes_request_prefers_variable_file",
+      "manifest": {
+        "Inter": {
+          "variable_axes": [
+            "wght"
+          ]
+        }
+      },
+      "located": [
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Inter Regular",
+          "family_name": "Inter",
+          "type": "Regular",
+          "variable_font": false
+        },
+        {
+          "path": "@fixture:overpass-mono-regular.otf",
+          "full_name": "Inter Regular",
+          "family_name": "Inter",
+          "type": "Regular",
+          "variable_font": true
+        }
+      ],
+      "locations": true,
+      "expected": {
+        "Inter": [
+          {
+            "type": "Regular",
+            "full_name": "Inter Regular",
+            "weight": 400,
+            "paths": [
+              "@fixture:overpass-mono-regular.otf"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "prefer_variable_request_prefers_variable_file",
+      "manifest": {
+        "Inter": {
+          "prefer_variable": true
+        }
+      },
+      "located": [
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Inter Regular",
+          "family_name": "Inter",
+          "type": "Regular",
+          "variable_font": false
+        },
+        {
+          "path": "@fixture:overpass-mono-regular.otf",
+          "full_name": "Inter Regular",
+          "family_name": "Inter",
+          "type": "Regular",
+          "variable_font": true
+        }
+      ],
+      "locations": true,
+      "expected": {
+        "Inter": [
+          {
+            "type": "Regular",
+            "full_name": "Inter Regular",
+            "weight": 400,
+            "paths": [
+              "@fixture:overpass-mono-regular.otf"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "all_variants_passes_every_file_through",
+      "manifest": {
+        "Inter": {
+          "all_variants": true
+        }
+      },
+      "located": [
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Inter Regular",
+          "family_name": "Inter",
+          "type": "Regular",
+          "variable_font": false
+        },
+        {
+          "path": "@fixture:overpass-mono-regular.otf",
+          "full_name": "Inter Regular",
+          "family_name": "Inter",
+          "type": "Regular",
+          "variable_font": true
+        }
+      ],
+      "locations": true,
+      "expected": {
+        "Inter": [
+          {
+            "type": "Regular",
+            "full_name": "Inter Regular",
+            "weight": 400,
+            "paths": [
+              "@fixture:overpass-regular.otf",
+              "@fixture:overpass-mono-regular.otf"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "variable_weight_differs_from_static_keeps_static_label",
+      "manifest": {
+        "Inter": null
+      },
+      "located": [
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Inter Regular",
+          "family_name": "Inter",
+          "type": "Regular",
+          "variable_font": false
+        },
+        {
+          "path": "@fixture:Lato-Heavy.ttf",
+          "full_name": "Inter Regular",
+          "family_name": "Inter",
+          "type": "Regular",
+          "variable_font": true
+        }
+      ],
+      "locations": true,
+      "expected": {
+        "Inter": [
+          {
+            "type": "Regular",
+            "full_name": "Inter Regular",
+            "weight": 400,
+            "paths": [
+              "@fixture:overpass-regular.otf"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "named_styles_return_cuts_in_requested_order",
+      "manifest": {
+        "Inter": [
+          "Bold",
+          "Regular"
+        ]
+      },
+      "located": [
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Inter Regular",
+          "family_name": "Inter",
+          "type": "Regular",
+          "variable_font": false
+        },
+        {
+          "path": "@fixture:Lato-Heavy.ttf",
+          "full_name": "Inter Bold",
+          "family_name": "Inter",
+          "type": "Bold",
+          "variable_font": false
+        }
+      ],
+      "locations": true,
+      "expected": {
+        "Inter": [
+          {
+            "type": "Bold",
+            "full_name": "Inter Bold",
+            "weight": 800,
+            "paths": [
+              "@fixture:Lato-Heavy.ttf"
+            ]
+          },
+          {
+            "type": "Regular",
+            "full_name": "Inter Regular",
+            "weight": 400,
+            "paths": [
+              "@fixture:overpass-regular.otf"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "collection_faces_keep_their_own_weight_and_path",
+      "manifest": {
+        "Noto Sans Oriya": null
+      },
+      "located": [
+        {
+          "path": "@fixture:NotoSansOriya.ttc",
+          "full_name": "Noto Sans Oriya Regular",
+          "family_name": "Noto Sans Oriya",
+          "type": "Regular",
+          "variable_font": false,
+          "collection_index": 0
+        },
+        {
+          "path": "@fixture:NotoSansOriya.ttc",
+          "full_name": "Noto Sans Oriya Bold",
+          "family_name": "Noto Sans Oriya",
+          "type": "Bold",
+          "variable_font": false,
+          "collection_index": 1
+        }
+      ],
+      "locations": true,
+      "expected": {
+        "Noto Sans Oriya": [
+          {
+            "type": "Regular",
+            "full_name": "Noto Sans Oriya Regular",
+            "weight": 400,
+            "paths": [
+              "@fixture:NotoSansOriya.ttc"
+            ]
+          },
+          {
+            "type": "Bold",
+            "full_name": "Noto Sans Oriya Bold",
+            "weight": 700,
+            "paths": [
+              "@fixture:NotoSansOriya.ttc"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "sibling_width_combined_cut_joins_the_locate",
+      "manifest": {
+        "Noto Sans Condensed": null
+      },
+      "located": [
+        {
+          "path": "@fixture:Lato-Heavy.ttf",
+          "full_name": "Noto Sans Condensed Light Regular",
+          "family_name": "Noto Sans Condensed Light",
+          "type": "Regular",
+          "preferred_family_name": "Noto Sans",
+          "preferred_subfamily_name": "Condensed Light",
+          "variable_font": false
+        }
+      ],
+      "locations": true,
+      "expected": {
+        "Noto Sans Condensed": [
+          {
+            "type": "Condensed Light",
+            "full_name": "Noto Sans Condensed Light Regular",
+            "weight": 800,
+            "paths": [
+              "@fixture:Lato-Heavy.ttf"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "missing_font_raises_with_locations",
+      "manifest": {
+        "Nope": null
+      },
+      "located": [
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Overpass Regular",
+          "family_name": "Overpass",
+          "type": "Regular",
+          "variable_font": false
+        }
+      ],
+      "locations": true,
+      "error": "MissingFontError"
+    },
+    {
+      "name": "missing_font_without_locations_is_empty",
+      "manifest": {
+        "Nope": null
+      },
+      "located": [
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Overpass Regular",
+          "family_name": "Overpass",
+          "type": "Regular",
+          "variable_font": false
+        }
+      ],
+      "locations": false,
+      "expected": {
+        "Nope": []
+      }
+    },
+    {
+      "name": "first_static_cut_wins_between_duplicate_paths",
+      "manifest": {
+        "Inter": null
+      },
+      "located": [
+        {
+          "path": "@fixture:overpass-regular.otf",
+          "full_name": "Inter Regular First",
+          "family_name": "Inter",
+          "type": "Regular",
+          "variable_font": false
+        },
+        {
+          "path": "@fixture:overpass-mono-regular.otf",
+          "full_name": "Inter Regular Second",
+          "family_name": "Inter",
+          "type": "Regular",
+          "variable_font": false
+        }
+      ],
+      "locations": true,
+      "expected": {
+        "Inter": [
+          {
+            "type": "Regular",
+            "full_name": "Inter Regular First",
+            "weight": 400,
+            "paths": [
+              "@fixture:overpass-regular.otf"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "plan_install": [
+    {
+      "name": "named_instance_styles_satisfy_requested_weights",
+      "formula_yaml": "name: source_sans_3\nschema_version: 5\nresources:\n  ttf_static:\n    source: google\n    family: Source Sans 3\n    files:\n    - https://fonts.gstatic.com/s/sourcesans3/v1/regular.ttf\n    - https://fonts.gstatic.com/s/sourcesans3/v1/semibold.ttf\n    format: ttf\nfonts:\n- name: Source Sans 3\n  styles:\n  - family_name: Source Sans 3\n    type: Regular\n    font: SourceSans3-Regular.ttf\n    source_font: regular.ttf\n    formats: [ttf]\n    weight: 400\n    source_resource: ttf_static\n- name: Source Sans 3 SemiBold\n  styles:\n  - family_name: Source Sans 3 SemiBold\n    type: Regular\n    font: SourceSans3-SemiBold.ttf\n    source_font: semibold.ttf\n    formats: [ttf]\n    weight: 600\n    source_resource: ttf_static\n",
+      "family": "Source Sans 3",
+      "weights": [
+        400,
+        600
+      ],
+      "present_weights": [],
+      "expected": {
+        "styles": [
+          {
+            "family_name": "Source Sans 3",
+            "type": "Regular",
+            "font": "SourceSans3-Regular.ttf",
+            "source_font": "regular.ttf",
+            "weight": 400
+          },
+          {
+            "family_name": "Source Sans 3 SemiBold",
+            "type": "Regular",
+            "font": "SourceSans3-SemiBold.ttf",
+            "source_font": "semibold.ttf",
+            "weight": 600
+          }
+        ],
+        "instances": [],
+        "unreachable": []
+      }
+    },
+    {
+      "name": "named_instance_only_missing_weight",
+      "formula_yaml": "name: source_sans_3\nschema_version: 5\nresources:\n  ttf_static:\n    source: google\n    family: Source Sans 3\n    files:\n    - https://fonts.gstatic.com/s/sourcesans3/v1/regular.ttf\n    - https://fonts.gstatic.com/s/sourcesans3/v1/semibold.ttf\n    format: ttf\nfonts:\n- name: Source Sans 3\n  styles:\n  - family_name: Source Sans 3\n    type: Regular\n    font: SourceSans3-Regular.ttf\n    source_font: regular.ttf\n    formats: [ttf]\n    weight: 400\n    source_resource: ttf_static\n- name: Source Sans 3 SemiBold\n  styles:\n  - family_name: Source Sans 3 SemiBold\n    type: Regular\n    font: SourceSans3-SemiBold.ttf\n    source_font: semibold.ttf\n    formats: [ttf]\n    weight: 600\n    source_resource: ttf_static\n",
+      "family": "Source Sans 3",
+      "weights": [
+        400,
+        600
+      ],
+      "present_weights": [
+        400
+      ],
+      "expected": {
+        "styles": [
+          {
+            "family_name": "Source Sans 3 SemiBold",
+            "type": "Regular",
+            "font": "SourceSans3-SemiBold.ttf",
+            "source_font": "semibold.ttf",
+            "weight": 600
+          }
+        ],
+        "instances": [],
+        "unreachable": []
+      }
+    },
+    {
+      "name": "unreachable_weight_is_reported",
+      "formula_yaml": "name: source_sans_3\nschema_version: 5\nresources:\n  ttf_static:\n    source: google\n    family: Source Sans 3\n    files:\n    - https://fonts.gstatic.com/s/sourcesans3/v1/regular.ttf\n    - https://fonts.gstatic.com/s/sourcesans3/v1/semibold.ttf\n    format: ttf\nfonts:\n- name: Source Sans 3\n  styles:\n  - family_name: Source Sans 3\n    type: Regular\n    font: SourceSans3-Regular.ttf\n    source_font: regular.ttf\n    formats: [ttf]\n    weight: 400\n    source_resource: ttf_static\n- name: Source Sans 3 SemiBold\n  styles:\n  - family_name: Source Sans 3 SemiBold\n    type: Regular\n    font: SourceSans3-SemiBold.ttf\n    source_font: semibold.ttf\n    formats: [ttf]\n    weight: 600\n    source_resource: ttf_static\n",
+      "family": "Source Sans 3",
+      "weights": [
+        650
+      ],
+      "present_weights": [],
+      "expected": {
+        "styles": [],
+        "instances": [],
+        "unreachable": [
+          650
+        ]
+      }
+    },
+    {
+      "name": "variable_file_instanced_for_missing_weight",
+      "formula_yaml": "name: work_sans\nschema_version: 5\nresources:\n  ttf_static:\n    source: google\n    family: Work Sans\n    files:\n    - https://example.invalid/work/regular.ttf\n    - https://example.invalid/work/bold.ttf\n    format: ttf\n  ttf_variable:\n    source: google\n    family: Work Sans\n    files:\n    - https://example.invalid/work/WorkSans[wght].ttf\n    urls:\n    - https://example.invalid/work/WorkSans[wght].ttf\n    format: ttf\n    variable_axes: [wght]\nfonts:\n- name: Work Sans\n  styles:\n  - family_name: Work Sans\n    type: Regular\n    font: WorkSans-Regular.ttf\n    source_font: regular.ttf\n    formats: [ttf]\n    source_resource: ttf_static\n  - family_name: Work Sans\n    type: Bold\n    font: WorkSans-Bold.ttf\n    source_font: bold.ttf\n    formats: [ttf]\n    source_resource: ttf_static\n  - family_name: Work Sans\n    type: Regular\n    font: WorkSans[wght].ttf\n    source_font: WorkSans[wght].ttf\n    formats: [ttf]\n    variable_font: true\n    variable_axes: [wght]\n    source_resource: ttf_variable\n",
+      "family": "Work Sans",
+      "weights": [
+        600
+      ],
+      "present_weights": [],
+      "expected": {
+        "styles": [],
+        "instances": [
+          {
+            "family_name": "Work Sans",
+            "type": "Regular",
+            "font": "WorkSans[wght].ttf",
+            "source_font": "WorkSans[wght].ttf",
+            "weight": 600
+          }
+        ],
+        "unreachable": []
+      }
+    },
+    {
+      "name": "variable_file_instanced_at_each_requested_weight",
+      "formula_yaml": "name: work_sans\nschema_version: 5\nresources:\n  ttf_static:\n    source: google\n    family: Work Sans\n    files:\n    - https://example.invalid/work/regular.ttf\n    - https://example.invalid/work/bold.ttf\n    format: ttf\n  ttf_variable:\n    source: google\n    family: Work Sans\n    files:\n    - https://example.invalid/work/WorkSans[wght].ttf\n    urls:\n    - https://example.invalid/work/WorkSans[wght].ttf\n    format: ttf\n    variable_axes: [wght]\nfonts:\n- name: Work Sans\n  styles:\n  - family_name: Work Sans\n    type: Regular\n    font: WorkSans-Regular.ttf\n    source_font: regular.ttf\n    formats: [ttf]\n    source_resource: ttf_static\n  - family_name: Work Sans\n    type: Bold\n    font: WorkSans-Bold.ttf\n    source_font: bold.ttf\n    formats: [ttf]\n    source_resource: ttf_static\n  - family_name: Work Sans\n    type: Regular\n    font: WorkSans[wght].ttf\n    source_font: WorkSans[wght].ttf\n    formats: [ttf]\n    variable_font: true\n    variable_axes: [wght]\n    source_resource: ttf_variable\n",
+      "family": "Work Sans",
+      "weights": [
+        400,
+        600
+      ],
+      "present_weights": [],
+      "expected": {
+        "styles": [],
+        "instances": [
+          {
+            "family_name": "Work Sans",
+            "type": "Regular",
+            "font": "WorkSans[wght].ttf",
+            "source_font": "WorkSans[wght].ttf",
+            "weight": 400
+          },
+          {
+            "family_name": "Work Sans",
+            "type": "Regular",
+            "font": "WorkSans[wght].ttf",
+            "source_font": "WorkSans[wght].ttf",
+            "weight": 600
+          }
+        ],
+        "unreachable": []
+      }
+    },
+    {
+      "name": "width_combined_sibling_satisfies_weight",
+      "formula_yaml": "name: noto_sans_ext\nschema_version: 5\nresources:\n  noto:\n    source: google\n    family: Noto Sans Condensed\n    files:\n    - https://example.invalid/condensed.ttf\n    - https://example.invalid/condensed-light.ttf\n    urls:\n    - https://example.invalid/condensed.ttf\n    - https://example.invalid/condensed-light.ttf\n    format: ttf\nfonts:\n- name: Noto Sans Condensed\n  styles:\n  - family_name: Noto Sans Condensed\n    type: Regular\n    font: NotoSans-Condensed.ttf\n    source_font: condensed.ttf\n    formats: [ttf]\n    source_resource: noto\n- name: Noto Sans Condensed Light\n  styles:\n  - family_name: Noto Sans Condensed Light\n    type: Regular\n    font: NotoSans-CondensedLight.ttf\n    source_font: condensed-light.ttf\n    formats: [ttf]\n    source_resource: noto\n",
+      "family": "Noto Sans Condensed",
+      "weights": [
+        300
+      ],
+      "present_weights": [],
+      "expected": {
+        "styles": [
+          {
+            "family_name": "Noto Sans Condensed Light",
+            "type": "Regular",
+            "font": "NotoSans-CondensedLight.ttf",
+            "source_font": "condensed-light.ttf",
+            "weight": 300
+          }
+        ],
+        "instances": [],
+        "unreachable": []
+      }
+    },
+    {
+      "name": "width_combined_compound_suffix_not_sibling",
+      "formula_yaml": "name: noto_sans\nschema_version: 5\nresources:\n  noto:\n    source: google\n    family: Noto Sans\n    files:\n    - https://example.invalid/plain.ttf\n    - https://example.invalid/plain-condensed-light.ttf\n    urls:\n    - https://example.invalid/plain.ttf\n    - https://example.invalid/plain-condensed-light.ttf\n    format: ttf\nfonts:\n- name: Noto Sans\n  styles:\n  - family_name: Noto Sans\n    type: Regular\n    font: NotoSans-Regular.ttf\n    source_font: plain.ttf\n    formats: [ttf]\n    source_resource: noto\n- name: Noto Sans Condensed Light\n  styles:\n  - family_name: Noto Sans Condensed Light\n    type: Regular\n    font: NotoSans-CondensedLight.ttf\n    source_font: plain-condensed-light.ttf\n    formats: [ttf]\n    source_resource: noto\n",
+      "family": "Noto Sans",
+      "weights": [
+        300
+      ],
+      "present_weights": [],
+      "expected": {
+        "styles": [],
+        "instances": [],
+        "unreachable": [
+          300
+        ]
+      }
+    },
+    {
+      "name": "named_instance_requires_base_prefix_with_space",
+      "formula_yaml": "name: inter\nschema_version: 5\nresources:\n  res:\n    source: google\n    family: Inter\n    files:\n    - https://example.invalid/inter/a.ttf\n    - https://example.invalid/inter/b.ttf\n    - https://example.invalid/inter/c.ttf\n    format: ttf\nfonts:\n- name: Inter\n  styles:\n  - family_name: Inter\n    type: Regular\n    font: Inter-Regular.ttf\n    source_font: a.ttf\n    formats: [ttf]\n    weight: 400\n    source_resource: res\n- name: Inter Bold\n  styles:\n  - family_name: Inter Bold\n    type: Regular\n    font: Inter-Bold.ttf\n    source_font: b.ttf\n    formats: [ttf]\n    weight: 700\n    source_resource: res\n- name: InterVariable\n  styles:\n  - family_name: InterVariable\n    type: Regular\n    font: InterVariable.ttf\n    source_font: c.ttf\n    formats: [ttf]\n    weight: 700\n    source_resource: res\n",
+      "family": "Inter",
+      "weights": [
+        700
+      ],
+      "present_weights": [],
+      "expected": {
+        "styles": [
+          {
+            "family_name": "Inter Bold",
+            "type": "Regular",
+            "font": "Inter-Bold.ttf",
+            "source_font": "b.ttf",
+            "weight": 700
+          }
+        ],
+        "instances": [],
+        "unreachable": []
+      }
+    }
+  ],
+  "fontist_version": "3.0.58"
+}
