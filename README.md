@@ -86,7 +86,7 @@ Precompiled abi3 (Python >= 3.9) wheels are built for every supported
 platform: manylinux2014 (x86_64, i686, aarch64, armv7l, ppc64le, s390x),
 musllinux_1_2 (x86_64, i686, aarch64, armv7l), macOS universal2
 (x86_64 + arm64), and win32/win_amd64/win_arm64. `.github/workflows/wheels.yml`
-builds and smokes them; `publish.yml` is the owner-gated PyPI
+builds and smokes them; `release.yml` is the owner-gated PyPI
 trusted-publishing workflow (OIDC, no API token): dispatching it with a
 version builds the wheels stamped with that version, publishes them, and
 audits the PUBLISHED release from PyPI on each native platform.

@@ -1,8 +1,8 @@
-name: Publish to PyPI
+name: Release
 
 # Trusted publishing (OIDC): requires the owner-side pending-publisher
 # registration on pypi.org — project name `fontist-py`, owner `fontist`,
-# repository `fontist-py`, workflow `publish.yml` (environment `pypi`).
+# repository `fontist-py`, workflow `release.yml` (environment `pypi`).
 # No API token.
 #
 # Wheels only: the PyO3 extension (abi3-py39) is bundled in every platform
