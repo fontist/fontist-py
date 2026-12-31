@@ -26,6 +26,10 @@ jobs:
     uses: ./.github/workflows/wheels.yml
     with:
       version: ${{ inputs.version }}
+      # The audit job below tests the PUBLISHED wheel on each platform, so
+      # the build path does not need the pre-publish smoke jobs (whose
+      # macOS arm64 runner is capacity constrained on GitHub-hosted runners).
+      smoke: "false"
     permissions:
       contents: read
 
@@ -53,7 +57,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, macos-15, windows-2022]
+        os: [ubuntu-22.04, macos-15-intel, windows-2022]
     defaults:
       run:
         shell: bash
