@@ -13,13 +13,32 @@ bump both together.
 ```python
 import fontist
 
-# Weights kernel and the v5 formula model
+# Weights kernel and the formula model (v4/v5/v6)
 fontist.canonical_weight("Bold Italic")   # 700
 fontist.pure_weight_name("SemiBold Italic")  # True ("Condensed Light" -> False)
 fontist.file_weight("Inter-Regular.ttf")  # OS/2 usWeightClass via fontisan-rs
 fontist.formula_families(yaml)            # ["Nacelle", "Nacelle SemiBold"]
 fontist.declared_weights(yaml)            # [("nacelle", "regular", 400), ...]
+fontist.formula_metadata(yaml)            # formula v6 metadata projection
 fontist.fontist_rs_version()              # the pinned kernel's version
+
+# Formula v6 metadata (fontist/formulas#364): schema_version, v5_compatible,
+# has_metadata and metadata-bearing styles in all_fonts order with the
+# schema's snake_case keys and absent/empty fields omitted
+fontist.formula_metadata(v6_yaml)
+# {"schema_version": 6, "v5_compatible": True, "has_metadata": True,
+#  "styles": [{"family_name": "V6 Example", "type": "Regular",
+#              "font": "V6Example-Regular.ttf", "formats": ["ttf"],
+#              "variable_font": True, "variable_axes": ["wght", "opsz"],
+#              "weight": 400,
+#              "unicode": {"total_codepoints": 191,
+#                          "ranges": ["U+0020-007E", "U+00A0-00FF"]},
+#              "opentype_features": ["calt", "kern", "liga"],
+#              "color_formats": ["colr_v1", "cpal"],
+#              "axes": [{"tag": "wght", "name": "Weight", "min": 100.0,
+#                        "default": 400.0, "max": 900.0}],
+#              "named_instances": [...], "fs_type": 8,
+#              "embedding": ["editable"]}]}
 
 # weights_for(family): installed cuts, variable files rejected, folded
 # named-instance cuts under their typographic labels

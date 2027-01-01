@@ -844,6 +844,19 @@ MANIFEST_CASES = [
   },
 ]
 
+FORMULA_FIXTURES = Dir[
+  File.expand_path("../tests/fixtures/formulas/*.yml", __dir__)
+].sort
+
+def formula_metadata_case(path)
+  yaml = File.read(path)
+  {
+    "name" => File.basename(path, ".yml"),
+    "formula_yaml" => yaml,
+    "expected" => Fontist::Formula.from_yaml(yaml).metadata.to_hash,
+  }
+end
+
 def run
   results = { "weights_for" => [], "manifest_locate" => [], "plan_install" => [] }
   WEIGHTS_CASES.each do |c|
@@ -864,6 +877,9 @@ def run
   end
   PLAN_CASES.each do |c|
     results["plan_install"] << plan_case(c)
+  end
+  results["formula_metadata"] = FORMULA_FIXTURES.map do |path|
+    formula_metadata_case(path)
   end
   results["fontist_version"] = Fontist::VERSION
   puts JSON.pretty_generate(results)
