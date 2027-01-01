@@ -3,9 +3,10 @@
 //! with its ENGINE_REV).
 //!
 //! Surfaces:
-//! - the weights kernel and the v5 formula model: `canonical_weight`,
+//! - the weights kernel and the formula model: `canonical_weight`,
 //!   `pure_weight_name`, `file_weight`, `weights_for`, `declared_weights`,
-//!   `formula_families`, `fontist_rs_version`
+//!   `formula_families`, `formula_metadata` (formula v6 per-style metadata),
+//!   `fontist_rs_version`
 //! - manifest locate selection (`fontist/fontist#601`): `manifest_locate`
 //! - install planning under a weights request (`fontist/fontist#591`,
 //!   `#607`): `plan_install`
@@ -72,7 +73,7 @@ fn declared_weights_py(yaml: &str) -> PyResult<Vec<(String, String, i32)>> {
         .collect())
 }
 
-/// The family names a v5 formula declares, in order.
+/// The family names a v5/v6 formula declares, in order.
 #[pyfunction]
 #[pyo3(name = "formula_families")]
 fn formula_families_py(yaml: &str) -> PyResult<Vec<String>> {
@@ -81,6 +82,19 @@ fn formula_families_py(yaml: &str) -> PyResult<Vec<String>> {
         .into_iter()
         .map(|family| family.name)
         .collect())
+}
+
+/// The formula metadata projection (`Fontist::Formula#metadata`,
+/// fontist/formulas#364, schema/formula-v6.schema.json): `schema_version`,
+/// `v5_compatible`, `has_metadata` and the metadata-bearing styles in
+/// `all_fonts` order with the schema's snake_case keys and absent/empty
+/// fields omitted. v4/v5 formulas parse unchanged and report empty styles
+/// when they carry no metadata.
+#[pyfunction]
+#[pyo3(name = "formula_metadata")]
+fn formula_metadata_py(py: Python<'_>, yaml: &str) -> PyResult<Py<PyAny>> {
+    let metadata = parse(yaml)?.metadata();
+    to_python(py, &metadata)
 }
 
 fn parse(yaml: &str) -> PyResult<Formula> {
@@ -445,6 +459,7 @@ fn fontist(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(file_weight_py, m)?)?;
     m.add_function(wrap_pyfunction!(declared_weights_py, m)?)?;
     m.add_function(wrap_pyfunction!(formula_families_py, m)?)?;
+    m.add_function(wrap_pyfunction!(formula_metadata_py, m)?)?;
     m.add_function(wrap_pyfunction!(weights_for_py, m)?)?;
     m.add_function(wrap_pyfunction!(manifest_locate_py, m)?)?;
     m.add_function(wrap_pyfunction!(plan_install_py, m)?)?;
