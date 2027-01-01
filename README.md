@@ -81,7 +81,10 @@ Two Ruby-tier golden files are replayed:
   `tests/fixtures/fonts` (real OS/2 weights 400/800 and collection faces
   400/700): 13 `weights_for`, 14 `manifest_locate` and 8 `plan_install`
   cases, exercising Tier 1 OS/2 reading as well as declared/canonical
-  resolution.
+  resolution. It also carries the `formula_metadata` cases generated from
+  the Ruby tier over the v4/v5/v6 formula fixtures in
+  `tests/fixtures/formulas`; `tests/test_v6_metadata.py` replays them through
+  `fontist.formula_metadata`.
 - `tests/goldens/corpus_goldens.json` — the shared corpus goldens from
   fontist/fontist-rs (`crates/fontist/tests/goldens/corpus_goldens.json`,
   generated from the Ruby tier over the pinned `fontist/formulas` corpus).
